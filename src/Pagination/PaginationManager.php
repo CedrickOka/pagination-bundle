@@ -74,7 +74,11 @@ class PaginationManager
             }
 
             if (true === $filter->isSearchable()) {
-                if (null !== ($value = $request->{$filter->getLocation()}->get($key))) {
+                if (in_array($filter->getLocation(), ['query', 'request'])
+                    && 'array' === $filter->getCastType()
+                    && ($value = $request->{$filter->getLocation()}->all($key))) {
+                    $criteria[$key] = $value;
+                } elseif (null !== ($value = $request->{$filter->getLocation()}->get($key))) {
                     $criteria[$key] = $value;
                 }
             }

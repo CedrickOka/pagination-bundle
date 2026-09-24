@@ -9,7 +9,7 @@
 	beStrictAboutTodoAnnotatedTests="true" 
 	colors="true" 
 	verbose="true">
-	
+
 	<coverage processUncoveredFiles="true">
 		<include>
 			<directory suffix=".php">src</directory>
@@ -22,7 +22,7 @@
 		<env name="MONGODB_URL" value="mongodb://root:root@localhost:27017"/>
 		<env name="MONGODB_DB" value="db_name"/>
 	</php>
-	
+
 	<testsuites>
 		<testsuite name="default">
 			<directory suffix="Test.php">tests</directory>
