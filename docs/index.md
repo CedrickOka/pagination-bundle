@@ -73,6 +73,7 @@ oka_pagination:
     db_driver: orm
     object_manager_name: default
     item_per_page: 10                      # The defaults number of items to show by page
+    max_item_per_page: 100                 # The maximum number of items by page a request can ask for, no limit by default
     max_page_number: 4000                  # The defaults number max of page to show
     filters:
         createdAt:
@@ -89,6 +90,7 @@ oka_pagination:
         desc: desc                         # The defaults sort direction query parameter name
         fields: fields                     # The defaults sort direction query parameter name
         distinct: distinct                 # The defaults sort direction query parameter name
+        cursor: cursor                     # The defaults cursor query parameter name
     twig:
         template: '@OkaPagination:widget:pagination.html.twig'    # The defaults twig template used for shown pagination widget
     pagination_managers:
@@ -97,7 +99,11 @@ oka_pagination:
             object_manager_name: default
             class: App\Entity\Foo
             item_per_page: 10
+            max_item_per_page: 100
             max_page_number: 4000
+            cursor:
+                enabled: false             # Enables the cursor pagination, see docs/cursor.md
+                tie_breaker: id
             twig:
                 template: '@OkaPagination:widget:pagination.html.twig'
             filters:
@@ -108,6 +114,7 @@ oka_pagination:
                     cast_type: string          # The PHP type in which the filter value will be casted. The available values are `array`, `boolean`, `bool`, `double`, `float`, `real`, `integer`, `int`, `string`, `datetime`, `object`.
                     searchable: false          # Indicates whether the filter can be used for filter the request, the defaults value is `true`.
                     orderable: true            # Indicates whether the filter can be used for sort the request, the defaults value is `true`.
+                    private: false             # A private filter is ignored in the request and only set by the `criteria` argument, the defaults value is `false`.
                 enabled:
                     cast_type: boolean
                 createdAt:
@@ -226,3 +233,8 @@ public function listAction(Request $request, EntityManagerInterface $em)
 #### How use
 
 Test this `http://localhost/list?name=in(john,doe)`
+
+Cursor pagination
+-----------------
+
+Read [cursor.md](cursor.md).

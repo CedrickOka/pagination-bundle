@@ -1,6 +1,15 @@
 CHANGELOG
 =========
 
+#### 6.1.0 (unreleased)
+
+* Added the cursor (keyset) pagination: `PaginationManager::createCursorQuery()`, `CursorQuery`, `CursorPage`, `cursor` option of a pagination manager. See [docs/cursor.md](docs/cursor.md).
+* Added the `max_item_per_page` option, global or by pagination manager: a larger `item_per_page` query value is lowered to it. No limit by default.
+* Changed: a criteria passed by the code is no longer overridden by a request value of the same filter.
+* Changed: `Page::getFilters()` and `Page::toArray()` no longer expose the private filters.
+* Changed: an `item_per_page` lower than 1 and a filter value that cannot be cast now throw a `PaginationException`.
+* Fixed the route loader configuration without `host`.
+
 #### 5.16.0 (2025-08-22)
 
 * Added REGEXP_LIKE MySQL function like query filter.
