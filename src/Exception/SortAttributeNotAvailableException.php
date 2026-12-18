@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Exception;
 
 /**
@@ -9,7 +11,7 @@ class SortAttributeNotAvailableException extends PaginationException
 {
     private $sort;
 
-    public function __construct(array $sort, $message = null, $code = null, $previous = null)
+    public function __construct(array $sort, string $message = '', int $code = 0, ?\Throwable $previous = null)
     {
         parent::__construct($message, $code, $previous);
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\DependencyInjection;
 
 use Oka\PaginationBundle\Pagination\Filter;
@@ -11,9 +13,7 @@ use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
 /**
- * This is the class that validates and merges configuration from your app/config files.
- *
- * To learn more see {@link http://symfony.com/doc/current/cookbook/bundles/extension.html#cookbook-bundles-extension-config-class}
+ * @author Cedrick Oka Baidai <okacedrick@gmail.com>
  */
 class Configuration implements ConfigurationInterface
 {
@@ -45,6 +45,10 @@ class Configuration implements ConfigurationInterface
                             $v['pagination_managers'][$key]['sort'] = array_merge_recursive($v['sort'], $config['sort'] ?? []);
                         }
 
+                        if (true === isset($v['max_item_per_page']) && false === isset($config['max_item_per_page'])) {
+                            $v['pagination_managers'][$key]['max_item_per_page'] = $v['max_item_per_page'];
+                        }
+
                         if (true === isset($v['query_mappings'])) {
                             $v['pagination_managers'][$key]['query_mappings'] = array_merge($v['query_mappings'], $config['query_mappings'] ?? []);
                         }
@@ -72,11 +76,16 @@ class Configuration implements ConfigurationInterface
                 })
                 ->thenInvalid('Invalid pagination manager name, the word "_defaults" is a reserved, it cannot be used for path "oka_pagination.pagination_managers._defaults".')
             ->end()
+            ->validate()
+                ->ifTrue(static fn (array $v): bool => null !== $v['max_item_per_page'] && $v['item_per_page'] > $v['max_item_per_page'])
+                ->thenInvalid('The configuration value "oka_pagination.item_per_page" must not exceed "oka_pagination.max_item_per_page".')
+            ->end()
             ->children()
                 ->append($this->getDBDriverNodeDefinition())
                 ->append($this->getObjectManageNameNodeDefinition())
                 ->append($this->getMaxPageNumberNodeDefinition())
                 ->append($this->getItemPerPageNodeDefinition())
+                ->append($this->getMaxItemPerPageNodeDefinition())
                 ->append($this->getFiltersNodeDefinition())
                 ->append($this->getSortNodeDefinition())
                 ->append($this->getQueryMappingsNodeDefinition())
@@ -98,6 +107,18 @@ class Configuration implements ConfigurationInterface
                         })
                         ->thenInvalid('The configuration value "oka_pagination.pagination_managers.*.sort.order" must only contains keys that matches to filter names %s.')
                     ->end()
+                    ->validate()
+                        ->ifTrue(static function (array $v): bool {
+                            foreach ($v as $config) {
+                                if (null !== $config['max_item_per_page'] && $config['item_per_page'] > $config['max_item_per_page']) {
+                                    return true;
+                                }
+                            }
+
+                            return false;
+                        })
+                        ->thenInvalid('The configuration value "oka_pagination.pagination_managers.*.item_per_page" must not exceed "max_item_per_page" %s.')
+                    ->end()
                     ->arrayPrototype()
                         ->children()
                             ->append($this->getDBDriverNodeDefinition())
@@ -105,6 +126,8 @@ class Configuration implements ConfigurationInterface
                             ->scalarNode('class')->isRequired()->cannotBeEmpty()->end()
                             ->append($this->getMaxPageNumberNodeDefinition())
                             ->append($this->getItemPerPageNodeDefinition())
+                            ->append($this->getMaxItemPerPageNodeDefinition())
+                            ->append($this->getCursorNodeDefinition())
                             ->append($this->getFiltersNodeDefinition())
                             ->append($this->getRouteNodeDefinition())
                             ->append($this->getSortNodeDefinition())
@@ -151,6 +174,29 @@ class Configuration implements ConfigurationInterface
           ->min(1)
           ->defaultValue(10)
        ->end();
+
+        return $node;
+    }
+
+    protected function getMaxItemPerPageNodeDefinition(): NodeDefinition
+    {
+        $node = new IntegerNodeDefinition('max_item_per_page');
+        $node
+          ->min(1)
+          ->defaultNull()
+       ->end();
+
+        return $node;
+    }
+
+    protected function getCursorNodeDefinition(): NodeDefinition
+    {
+        $node = new ArrayNodeDefinition('cursor');
+        $node
+            ->canBeEnabled()
+            ->children()
+                ->scalarNode('tie_breaker')->cannotBeEmpty()->defaultValue('id')->end()
+            ->end();
 
         return $node;
     }
@@ -306,6 +352,7 @@ class Configuration implements ConfigurationInterface
                 ->scalarNode('desc')->cannotBeEmpty()->defaultValue('desc')->end()
                 ->scalarNode('fields')->cannotBeEmpty()->defaultValue('fields')->end()
                 ->scalarNode('distinct')->cannotBeEmpty()->defaultValue('distinct')->end()
+                ->scalarNode('cursor')->cannotBeEmpty()->defaultValue('cursor')->end()
             ->end();
 
         return $node;

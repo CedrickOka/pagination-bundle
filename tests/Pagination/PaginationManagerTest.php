@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Tests\Pagination;
 
 use Doctrine\ORM\Tools\SchemaTool;
+use Oka\PaginationBundle\Exception\BadFilterExpressionException;
+use Oka\PaginationBundle\Exception\PaginationException;
 use Oka\PaginationBundle\Pagination\PaginationManager;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -64,6 +68,72 @@ class PaginationManagerTest extends KernelTestCase
         $this->assertEquals(1, $page->getPageNumber());
         $this->assertEquals(0, $page->getFullyItems());
         $this->assertEquals(['createdAt' => $filterValue], $page->getFilters());
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatTheCallerCriteriaTakePrecedenceOverTheRequest()
+    {
+        $query = $this->paginationManager()->createQuery('article_orm', new Request(['rank' => '2']), ['rank' => 1]);
+
+        $this->assertSame(['rank' => 1], $query->getQueryPart('where'));
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatThePageDoesNotExposePrivateCriteria()
+    {
+        $page = $this->paginationManager()->paginate('article_orm', new Request(['rank' => '1']), ['ownerId' => 'alice']);
+
+        $this->assertSame(['rank' => '1'], $page->getFilters());
+        $this->assertSame(['rank' => '1'], $page->toArray()['filters']);
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatTheItemPerPageIsCappedByTheManager()
+    {
+        $query = $this->paginationManager()->createQuery('article_orm', new Request(['item_per_page' => '1000']));
+
+        $this->assertSame(10, $query->getItemPerPage());
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatTheItemPerPageIsNotCappedByDefault()
+    {
+        $query = $this->paginationManager()->createQuery('page_orm', new Request(['item_per_page' => '1000']));
+
+        $this->assertSame(1000, $query->getItemPerPage());
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatAZeroItemPerPageIsRejected()
+    {
+        $this->expectException(PaginationException::class);
+
+        $this->paginationManager()->createQuery('article_orm', new Request(['item_per_page' => '0']));
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatAnInvalidFilterValueIsRejected()
+    {
+        $this->expectException(BadFilterExpressionException::class);
+
+        $this->paginationManager()->paginate('article_orm', new Request(['createdAt' => 'not-a-date']));
+    }
+
+    private function paginationManager(): PaginationManager
+    {
+        return static::getContainer()->get(PaginationManager::class);
     }
 
     private function initDatabase(KernelInterface $kernel): void

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination;
 
 use Symfony\Component\Routing\Route;
@@ -19,8 +21,10 @@ final class Configuration
     private $className;
     private $route;
     private $twig;
+    private $maxItemPerPage;
+    private $cursor;
 
-    public function __construct(string $dbDriver, int $itemPerPage, int $maxPageNumber, array $sort, array $queryMappings, FilterBag $filters, ?string $objectManagerName = null, ?string $className = null, ?Route $route = null, array $twig = [])
+    public function __construct(string $dbDriver, int $itemPerPage, int $maxPageNumber, array $sort, array $queryMappings, FilterBag $filters, ?string $objectManagerName = null, ?string $className = null, ?Route $route = null, array $twig = [], ?int $maxItemPerPage = null, array $cursor = ['enabled' => false, 'tie_breaker' => 'id'])
     {
         if ($diff = array_diff(array_keys($twig), ['enabled', 'template'])) {
             throw new \InvalidArgumentException(sprintf('The following options given "%s" for the arguments "$twig" are not valids.', implode(',', $diff)));
@@ -36,6 +40,8 @@ final class Configuration
         $this->queryMappings = $queryMappings;
         $this->route = $route;
         $this->twig = $twig;
+        $this->maxItemPerPage = $maxItemPerPage;
+        $this->cursor = $cursor;
     }
 
     public function getDBDriver(): string
@@ -46,6 +52,21 @@ final class Configuration
     public function getItemPerPage(): int
     {
         return $this->itemPerPage;
+    }
+
+    public function getMaxItemPerPage(): ?int
+    {
+        return $this->maxItemPerPage;
+    }
+
+    public function isCursorEnabled(): bool
+    {
+        return true === $this->cursor['enabled'];
+    }
+
+    public function getCursorTieBreaker(): string
+    {
+        return $this->cursor['tie_breaker'];
     }
 
     public function getMaxPageNumber(): int
