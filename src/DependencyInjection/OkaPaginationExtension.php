@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\DependencyInjection;
 
 use Oka\PaginationBundle\Pagination\FilterExpression\FilterExpressionInterface;
@@ -9,9 +11,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader;
 
 /**
- * This is the class that loads and manages your bundle configuration.
- *
- * To learn more see {@link http://symfony.com/doc/current/cookbook/bundles/extension.html}
+ * @author Cedrick Oka Baidai <okacedrick@gmail.com>
  */
 class OkaPaginationExtension extends Extension
 {
@@ -32,6 +32,7 @@ class OkaPaginationExtension extends Extension
             '_defaults' => [
                 'db_driver' => $config['db_driver'],
                 'item_per_page' => $config['item_per_page'],
+                'max_item_per_page' => $config['max_item_per_page'],
                 'max_page_number' => $config['max_page_number'],
                 'sort' => $config['sort'],
                 'query_mappings' => $config['query_mappings'],

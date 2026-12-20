@@ -1,6 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination;
+
+use Oka\PaginationBundle\Exception\BadFilterExpressionException;
 
 /**
  * @author Cedrick Oka Baidai <okacedrick@gmail.com>
@@ -62,16 +66,20 @@ final class Filter
 
     public static function castTo($value, string $type)
     {
-        switch (true) {
-            case 'datetime' === $type:
-                return !$value instanceof \DateTime ? new \DateTime(is_int($value) ? '@'.$value : $value) : $value;
+        try {
+            switch (true) {
+                case 'datetime' === $type:
+                    return !$value instanceof \DateTime ? new \DateTime(is_int($value) ? '@'.$value : $value) : $value;
 
-            case 'bool' === $type || 'boolean' === $type:
-                return false === $value || 'false' === $value || '0' === $value ? false : true;
+                case 'bool' === $type || 'boolean' === $type:
+                    return false === $value || 'false' === $value || '0' === $value ? false : true;
 
-            default:
-                settype($value, $type);
-                break;
+                default:
+                    settype($value, $type);
+                    break;
+            }
+        } catch (\Exception|\TypeError|\ValueError $exception) {
+            throw new BadFilterExpressionException(sprintf('The filter value "%s" cannot be cast to "%s".', is_scalar($value) ? $value : get_debug_type($value), $type), 0, $exception);
         }
 
         return $value;

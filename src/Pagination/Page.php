@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination;
 
 /**
@@ -119,7 +121,7 @@ class Page
         return new Page(
             $query->getPage(),
             $query->getItemPerPage(),
-            $query->getQueryPart('where'),
+            $query->getPublicCriteria(),
             $query->getQueryPart('orderBy'),
             $query->getItemOffset(),
             $fullyItems,

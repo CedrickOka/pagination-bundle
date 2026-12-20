@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination;
 
 use Symfony\Component\Routing\Route;
@@ -34,12 +36,14 @@ final class ConfigurationBagConfigurator
                         $manager['route']['defaults'],
                         $manager['route']['requirements'],
                         $manager['route']['options'],
-                        $manager['route']['host'],
+                        $manager['route']['host'] ?? '',
                         $manager['route']['schemes'],
                         $manager['route']['methods'],
                         $manager['route']['condition']
                     ) : null,
-                $manager['twig']
+                $manager['twig'],
+                $manager['max_item_per_page'],
+                $manager['cursor'] ?? ['enabled' => false, 'tie_breaker' => 'id']
             ));
         }
     }

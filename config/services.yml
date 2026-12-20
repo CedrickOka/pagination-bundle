@@ -23,10 +23,15 @@ services:
         class: Oka\PaginationBundle\Pagination\FilterExpression\FilterExpressionHandler
         arguments: [[]]
 
+    oka_pagination.cursor_encoder:
+        class: Oka\PaginationBundle\Pagination\CursorEncoder
+        arguments: ['%kernel.secret%']
+
     oka_pagination.pagination_manager:
         public: true
         class: Oka\PaginationBundle\Pagination\PaginationManager
-        arguments: ['', '@oka_pagination.pagination_configuration_bag', '@oka_pagination.filter_expression_handler', '@event_dispatcher']
+        arguments: ['', '@oka_pagination.pagination_configuration_bag', '@oka_pagination.filter_expression_handler', '@event_dispatcher', '@oka_pagination.cursor_encoder']
 
     Oka\PaginationBundle\Pagination\FilterExpression\FilterExpressionHandler: '@oka_pagination.filter_expression_handler'
     Oka\PaginationBundle\Pagination\PaginationManager: '@oka_pagination.pagination_manager'
+    Oka\PaginationBundle\Pagination\CursorEncoder: '@oka_pagination.cursor_encoder'

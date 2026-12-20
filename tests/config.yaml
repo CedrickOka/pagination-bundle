@@ -103,3 +103,33 @@ oka_pagination:
             sort:
                 order:
                     number: asc
+        article_orm:
+            db_driver: orm
+            class: Oka\PaginationBundle\Test\Entity\Article
+            item_per_page: 5
+            max_item_per_page: 10
+            cursor:
+                enabled: true
+            filters:
+                ownerId:
+                    cast_type: string
+                    private: true
+                rank:
+                    cast_type: int
+                archivedAt:
+                    cast_type: datetime
+        article_odm:
+            db_driver: mongodb
+            class: Oka\PaginationBundle\Test\Document\Article
+            item_per_page: 5
+            max_item_per_page: 10
+            cursor:
+                enabled: true
+            filters:
+                ownerId:
+                    cast_type: string
+                    private: true
+                rank:
+                    cast_type: int
+                archivedAt:
+                    cast_type: datetime
