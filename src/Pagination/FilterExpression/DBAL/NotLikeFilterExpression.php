@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination\FilterExpression\DBAL;
 
 use Oka\PaginationBundle\Exception\BadFilterExpressionException;
@@ -27,7 +29,7 @@ class NotLikeFilterExpression extends AbstractFilterExpression
                 return new EvaluationResult($queryBuilder->expr()->notLike($field, '?'.$boundCounter), [$boundCounter => $value]);
 
             case $queryBuilder instanceof \Doctrine\ODM\MongoDB\Query\Builder:
-                return new EvaluationResult($queryBuilder->expr()->not($queryBuilder->expr()->field($field)->text($value)));
+                return new EvaluationResult($queryBuilder->expr()->field($field)->not(LikeFilterExpression::createRegex((string) $value)));
         }
     }
 

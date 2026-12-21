@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Tests\Pagination\FilterExpression\DBAL;
 
 use Oka\PaginationBundle\Pagination\FilterExpression\DBAL\NotLikeFilterExpression;
+use Oka\PaginationBundle\Test\Document\Article;
 use Oka\PaginationBundle\Test\Document\Page;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -64,6 +67,18 @@ class NotLikeFilterExpressionTest extends KernelTestCase
         /** @var \Doctrine\ODM\MongoDB\Query\Expr $expr */
         $expr = $result->getExpr();
 
-        $this->assertEquals(['$not' => ['$text' => ['$search' => 'text']]], $expr->getQuery());
+        $this->assertEquals(['field' => ['$not' => new \MongoDB\BSON\Regex('text', 'i')]], $expr->getQuery());
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatTheOdmExpressionCanBeExecuted()
+    {
+        $queryBuilder = $this->documentManager->createQueryBuilder(Article::class);
+        $result = (new NotLikeFilterExpression())->evaluate($queryBuilder, 'ownerId', 'notLike(a.b%)', 'string');
+        $queryBuilder->addAnd($result->getExpr());
+
+        $this->assertIsArray($queryBuilder->getQuery()->execute()->toArray());
     }
 }

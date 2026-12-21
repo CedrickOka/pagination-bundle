@@ -9,6 +9,8 @@ CHANGELOG
 * Changed: `Page::getFilters()` and `Page::toArray()` no longer expose the private filters.
 * Changed: an `item_per_page` lower than 1 and a filter value that cannot be cast now throw a `PaginationException`.
 * Fixed the route loader configuration without `host`.
+* Fixed the `rLike()` filter expression: it is refused with a `BadFilterExpressionException` when the `REGEXP_LIKE` DQL function is not registered, and its pattern and flags are passed as query parameters. See [docs/filter_expression.md](docs/filter_expression.md).
+* Fixed the `like()` and `notLike()` filter expressions on MongoDB: the pattern is matched literally, except `%` and `_`, and `notLike()` no longer builds an invalid query.
 
 #### 5.16.0 (2025-08-22)
 

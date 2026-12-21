@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Tests\Pagination\FilterExpression\DBAL;
 
 use Oka\PaginationBundle\Pagination\FilterExpression\DBAL\LikeFilterExpression;
@@ -65,5 +67,16 @@ class LikeFilterExpressionTest extends KernelTestCase
         $expr = $result->getExpr();
 
         $this->assertEquals(['field' => new \MongoDB\BSON\Regex('text', 'i')], $expr->getQuery());
+    }
+
+    /**
+     * @covers
+     */
+    public function testThatRegexMetacharactersAreMatchedLiterallyByTheOdmExpression()
+    {
+        $filterExpression = new LikeFilterExpression();
+        $result = $filterExpression->evaluate($this->documentManager->createQueryBuilder(Page::class), 'field', 'like(a.b(c)*%d_e)', 'string');
+
+        $this->assertEquals(['field' => new \MongoDB\BSON\Regex('a\\.b\\(c\\)\\*.*d.?e', 'i')], $result->getExpr()->getQuery());
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Pagination\FilterExpression\DBAL;
 
 use Oka\PaginationBundle\Exception\BadFilterExpressionException;
@@ -27,8 +29,18 @@ class LikeFilterExpression extends AbstractFilterExpression
                 return new EvaluationResult($queryBuilder->expr()->like($field, '?'.$boundCounter), [$boundCounter => $value]);
 
             case $queryBuilder instanceof \Doctrine\ODM\MongoDB\Query\Builder:
-                return new EvaluationResult($queryBuilder->expr()->field($field)->equals(new \MongoDB\BSON\Regex(sprintf('%s', str_replace(['_', '%'], ['.?', '.*'], $value)), 'i')));
+                return new EvaluationResult($queryBuilder->expr()->field($field)->equals(self::createRegex((string) $value)));
         }
+    }
+
+    public static function createRegex(string $pattern): \MongoDB\BSON\Regex
+    {
+        $parts = array_map(
+            static fn (string $part): string => implode('.?', array_map(static fn (string $chunk): string => preg_quote($chunk), explode('_', $part))),
+            explode('%', $pattern)
+        );
+
+        return new \MongoDB\BSON\Regex(implode('.*', $parts), 'i');
     }
 
     protected static function getExpressionPattern(): string

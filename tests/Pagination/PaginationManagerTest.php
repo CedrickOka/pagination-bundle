@@ -131,6 +131,16 @@ class PaginationManagerTest extends KernelTestCase
         $this->paginationManager()->paginate('article_orm', new Request(['createdAt' => 'not-a-date']));
     }
 
+    /**
+     * @covers
+     */
+    public function testThatARegexpFilterIsRejectedWhenTheRegexpLikeFunctionIsNotRegistered()
+    {
+        $this->expectException(BadFilterExpressionException::class);
+
+        $this->paginationManager()->paginate('article_orm', new Request(['rank' => 'rLike(^1,)']));
+    }
+
     private function paginationManager(): PaginationManager
     {
         return static::getContainer()->get(PaginationManager::class);
