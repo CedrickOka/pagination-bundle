@@ -19,7 +19,7 @@ abstract class CursorPaginationTestCase extends KernelTestCase
     /**
      * @var list<array{id: int|string, rank: int, createdAt: \DateTimeImmutable, archivedAt: ?\DateTimeImmutable}>
      */
-    protected static array $aliceArticles = [];
+    protected array $aliceArticles = [];
 
     abstract protected static function managerName(): string;
 
@@ -43,7 +43,7 @@ abstract class CursorPaginationTestCase extends KernelTestCase
      */
     abstract protected function idsOf(array $items): array;
 
-    public static function setUpBeforeClass(): void
+    protected function setUp(): void
     {
         static::bootKernel();
         static::purge();
@@ -65,15 +65,13 @@ abstract class CursorPaginationTestCase extends KernelTestCase
         }
 
         $ids = static::createArticles($rows);
-        static::$aliceArticles = [];
+        $this->aliceArticles = [];
 
         foreach ($rows as $index => $row) {
             if ('alice' === $row['ownerId']) {
-                static::$aliceArticles[] = ['id' => $ids[$index], 'rank' => $row['rank'], 'createdAt' => $row['createdAt'], 'archivedAt' => $row['archivedAt'] ?? null];
+                $this->aliceArticles[] = ['id' => $ids[$index], 'rank' => $row['rank'], 'createdAt' => $row['createdAt'], 'archivedAt' => $row['archivedAt'] ?? null];
             }
         }
-
-        static::ensureKernelShutdown();
     }
 
     public static function tearDownAfterClass(): void
@@ -252,7 +250,7 @@ abstract class CursorPaginationTestCase extends KernelTestCase
      */
     protected function expectedIds(array $sorting): array
     {
-        $articles = static::$aliceArticles;
+        $articles = $this->aliceArticles;
 
         usort($articles, static function (array $left, array $right) use ($sorting): int {
             foreach ($sorting as $property => $direction) {
