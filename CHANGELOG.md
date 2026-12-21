@@ -10,6 +10,12 @@ CHANGELOG
 * Changed: an `item_per_page` lower than 1 and a filter value that cannot be cast now throw a `PaginationException`.
 * Fixed the route loader configuration without `host`.
 * Fixed the `rLike()` filter expression: it is refused with a `BadFilterExpressionException` when the `REGEXP_LIKE` DQL function is not registered, and its pattern and flags are passed as query parameters. See [docs/filter_expression.md](docs/filter_expression.md).
+* Implemented the `enum` cast type: it requires the `enum_class` option, a backed enum, and refuses a value that is not one of its cases.
+* Changed: a requested page beyond `max_page_number`, or lower than 1, is reported as the page actually returned, and `Page::getPageNumber()` no longer exceeds `max_page_number`.
+* Changed: the bundle requires the packages it uses (`symfony/framework-bundle`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/service-contracts`, `doctrine/persistence`) and no longer `symfony/translation` and `symfony/validator`: an application that uses them without requiring them must now require them.
+* Fixed the Twig integration: the container compiles with Twig enabled, the extension is registered whatever the order of the bundles, the widget renders the page of each pagination manager, uses the `page` query mapping and links only the pages around the current one, and the pages are reset between two requests of a long-running process.
+* Fixed the route loader, which returned no route, and added the `host` option of a pagination manager route.
+* Fixed a pagination manager `sort` that orders a filter already ordered by the global `sort`: it overrides it instead of failing at compile time.
 * Fixed the `like()` and `notLike()` filter expressions on MongoDB: the pattern is matched literally, except `%` and `_`, and `notLike()` no longer builds an invalid query.
 
 #### 5.16.0 (2025-08-22)

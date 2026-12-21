@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\DependencyInjection\Compiler;
 
 use Oka\PaginationBundle\EventListener\PageListener;
@@ -29,7 +31,8 @@ class TwigExtensionPass implements CompilerPassInterface
         $extension->addTag('twig.extension');
 
         $listener = $container->register('oka_pagination.page.event_listener', PageListener::class);
-        $listener->replaceArgument(0, new Reference('twig'));
+        $listener->setArguments([new Reference('twig')]);
         $listener->addTag('kernel.event_listener', ['event' => OkaPaginationEvents::PAGE, 'method' => 'onPage']);
+        $listener->addTag('kernel.reset', ['method' => 'reset']);
     }
 }

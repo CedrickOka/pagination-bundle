@@ -1,16 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\EventListener;
 
 use Oka\PaginationBundle\Event\PageEvent;
+use Symfony\Contracts\Service\ResetInterface;
+use Twig\Environment;
 
-class PageListener
+/**
+ * @author Cedrick Oka Baidai <okacedrick@gmail.com>
+ */
+class PageListener implements ResetInterface
 {
-    public function __construct(private \Twig_Environment $twig)
+    public function __construct(private Environment $twig)
     {
     }
 
-    public function onPage(PageEvent $event)
+    public function onPage(PageEvent $event): void
     {
         $configuration = $event->getConfiguration();
 
@@ -20,8 +27,13 @@ class PageListener
 
         $globals = $this->twig->getGlobals()['oka_pagination'] ?? ['pages' => []];
         $globals['current_manager_name'] = $event->getManagerName();
-        $globals['pages'][] = $event->getPage();
+        $globals['pages'][$event->getManagerName()] = $event->getPage();
 
         $this->twig->addGlobal('oka_pagination', $globals);
+    }
+
+    public function reset(): void
+    {
+        $this->twig->addGlobal('oka_pagination', ['pages' => []]);
     }
 }

@@ -74,6 +74,23 @@ final class Filter
                 case 'bool' === $type || 'boolean' === $type:
                     return false === $value || 'false' === $value || '0' === $value ? false : true;
 
+                case true === is_subclass_of($type, \BackedEnum::class):
+                    if ('int' === (string) (new \ReflectionEnum($type))->getBackingType()) {
+                        $value = filter_var($value, \FILTER_VALIDATE_INT);
+
+                        if (false === $value) {
+                            throw new \ValueError(sprintf('The value is not a value of "%s".', $type));
+                        }
+                    }
+
+                    $case = $type::tryFrom(is_int($value) ? $value : (string) $value);
+
+                    if (null === $case) {
+                        throw new \ValueError(sprintf('"%s" is not a value of "%s".', $value, $type));
+                    }
+
+                    return $case->value;
+
                 default:
                     settype($value, $type);
                     break;

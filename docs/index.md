@@ -111,12 +111,15 @@ oka_pagination:
                     cast_type: int
                 name:
                     property_name: lastName    # Not required if the filter name is equal to the field name.
-                    cast_type: string          # The PHP type in which the filter value will be casted. The available values are `array`, `boolean`, `bool`, `double`, `float`, `real`, `integer`, `int`, `string`, `datetime`, `object`.
+                    cast_type: string          # The PHP type in which the filter value will be casted. The available values are `array`, `boolean`, `bool`, `double`, `float`, `real`, `integer`, `int`, `string`, `datetime`, `object`, `enum`.
                     searchable: false          # Indicates whether the filter can be used for filter the request, the defaults value is `true`.
                     orderable: true            # Indicates whether the filter can be used for sort the request, the defaults value is `true`.
                     private: false             # A private filter is ignored in the request and only set by the `criteria` argument, the defaults value is `false`.
                 enabled:
                     cast_type: boolean
+                status:
+                    cast_type: enum
+                    enum_class: App\Enum\Status   # Required with the `enum` cast type: a backed enum. A value that is not one of its cases is refused.
                 createdAt:
                     cast_type: datetime
                     orderable: true

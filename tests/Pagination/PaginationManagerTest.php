@@ -141,6 +141,27 @@ class PaginationManagerTest extends KernelTestCase
         $this->paginationManager()->paginate('article_orm', new Request(['rank' => 'rLike(^1,)']));
     }
 
+    /**
+     * @covers
+     *
+     * @dataProvider requestedPageProvider
+     */
+    public function testThatTheRequestedPageIsKeptWithinTheAllowedPages(string $requestedPage, int $page, int $itemOffset)
+    {
+        $query = $this->paginationManager()->createQuery('article_orm', new Request(['page' => $requestedPage]));
+
+        $this->assertSame($page, $query->getPage());
+        $this->assertSame($itemOffset, $query->getItemOffset());
+    }
+
+    public static function requestedPageProvider(): iterable
+    {
+        yield 'beyond the last allowed page' => ['99999', 400, 1995];
+        yield 'zero' => ['0', 1, 0];
+        yield 'negative' => ['-3', 1, 0];
+        yield 'allowed' => ['3', 3, 10];
+    }
+
     private function paginationManager(): PaginationManager
     {
         return static::getContainer()->get(PaginationManager::class);

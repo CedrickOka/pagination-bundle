@@ -42,7 +42,7 @@ class Configuration implements ConfigurationInterface
                         }
 
                         if (true === isset($v['sort'])) {
-                            $v['pagination_managers'][$key]['sort'] = array_merge_recursive($v['sort'], $config['sort'] ?? []);
+                            $v['pagination_managers'][$key]['sort'] = array_replace_recursive($v['sort'], $config['sort'] ?? []);
                         }
 
                         if (true === isset($v['max_item_per_page']) && false === isset($config['max_item_per_page'])) {
@@ -236,6 +236,10 @@ class Configuration implements ConfigurationInterface
             ->treatNullLike([])
             ->useAttributeAsKey('name')
             ->arrayPrototype()
+                ->validate()
+                    ->ifTrue(static fn (array $v): bool => 'enum' === $v['cast_type'] && (null === $v['enum_class'] || false === is_subclass_of($v['enum_class'], \BackedEnum::class)))
+                    ->thenInvalid('A filter with the "enum" cast type requires an "enum_class" option naming a backed enum %s.')
+                ->end()
                 ->children()
                     ->enumNode('location')
                         ->cannotBeEmpty()
@@ -298,6 +302,7 @@ class Configuration implements ConfigurationInterface
             ->fixXmlConfig('method')
             ->children()
                 ->scalarNode('path')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('host')->defaultValue('')->end()
 
                 ->arrayNode('defaults')
                     ->treatNullLike([])

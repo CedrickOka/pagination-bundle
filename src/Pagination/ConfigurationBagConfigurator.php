@@ -36,7 +36,7 @@ final class ConfigurationBagConfigurator
                         $manager['route']['defaults'],
                         $manager['route']['requirements'],
                         $manager['route']['options'],
-                        $manager['route']['host'] ?? '',
+                        $manager['route']['host'],
                         $manager['route']['schemes'],
                         $manager['route']['methods'],
                         $manager['route']['condition']
@@ -53,7 +53,8 @@ final class ConfigurationBagConfigurator
         $bag = new FilterBag();
 
         foreach ($filters as $key => $filter) {
-            $bag->set($key, new Filter($filter['location'], $filter['property_name'], $filter['cast_type'], $filter['searchable'], $filter['orderable'], $filter['private']));
+            $castType = 'enum' === $filter['cast_type'] ? $filter['enum_class'] : $filter['cast_type'];
+            $bag->set($key, new Filter($filter['location'], $filter['property_name'], $castType, $filter['searchable'], $filter['orderable'], $filter['private']));
         }
 
         return $bag;

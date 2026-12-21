@@ -19,7 +19,7 @@ class Page
     private $pageNumber;
     private $metadata;
 
-    public function __construct(int $page, int $itemPerPage, array $filters, array $orderBy, int $itemOffset, int $fullyItems, array $items, array $metadata = [])
+    public function __construct(int $page, int $itemPerPage, array $filters, array $orderBy, int $itemOffset, int $fullyItems, array $items, array $metadata = [], ?int $maxPageNumber = null)
     {
         $this->page = $page;
         $this->itemPerPage = $itemPerPage;
@@ -30,12 +30,10 @@ class Page
         $this->items = $items;
         $this->metadata = $metadata;
 
-        $this->pageNumber = 1;
-        $items = $this->fullyItems - $this->itemPerPage;
+        $this->pageNumber = max(1, (int) ceil($this->fullyItems / $this->itemPerPage));
 
-        while ($items > 0) {
-            $items -= $this->itemPerPage;
-            ++$this->pageNumber;
+        if (null !== $maxPageNumber) {
+            $this->pageNumber = min($this->pageNumber, $maxPageNumber);
         }
     }
 
@@ -126,7 +124,8 @@ class Page
             $query->getItemOffset(),
             $fullyItems,
             $items,
-            $metadata
+            $metadata,
+            $query->getMaxPageNumber()
         );
     }
 }

@@ -20,7 +20,7 @@ class Query extends AbstractQuery
     public function __construct(ObjectManager $objectManager, FilterExpressionHandler $filterHandler, string $className, int $itemPerPage, int $maxPageNumber, FilterBag $filters, int $page, array $criteria = [], array $orderBy = [])
     {
         $this->maxPageNumber = $maxPageNumber;
-        $this->page = $page;
+        $this->page = max(1, min($page, $maxPageNumber));
 
         parent::__construct($objectManager, $filterHandler, $className, $itemPerPage, $filters, $criteria, $orderBy);
     }
@@ -37,7 +37,7 @@ class Query extends AbstractQuery
 
     public function getItemOffset(): int
     {
-        return $this->page < 2 ? 0 : $this->itemPerPage * ($this->maxPageNumber < $this->page ? $this->maxPageNumber - 1 : $this->page - 1);
+        return $this->itemPerPage * ($this->page - 1);
     }
 
     public function execute(): Page

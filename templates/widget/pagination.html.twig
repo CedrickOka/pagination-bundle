@@ -1,25 +1,36 @@
 {% if context.pageNumber > 1 %}
+{% set window = 2 %}
+{% set first = max(1, context.page - window) %}
+{% set last = min(context.pageNumber, context.page + window) %}
 <ul class="pagination" data-page-number="{{ context.pageNumber }}">
-	{# Preview Button #}
 	{% if context.page > 1 %}
-		{% set previewParams = params|merge({'page': (context.page - 1)}) %}
-		<li class="arrow"><a href="{{ path(route, previewParams) }}">&laquo;</a></li>
+		<li class="arrow"><a href="{{ path(route, parameters|merge({(pageParameter): context.page - 1})) }}">&laquo;</a></li>
 	{% endif %}
-	
-	{# Middle #}
-	{% for i in 1..context.pageNumber %}
-		{% set params = params|merge({'page': i}) %}
+
+	{% if first > 1 %}
+		<li><a href="{{ path(route, parameters|merge({(pageParameter): 1})) }}" data-page="1">1</a></li>
+		{% if first > 2 %}
+			<li class="ellipsis">&hellip;</li>
+		{% endif %}
+	{% endif %}
+
+	{% for i in first..last %}
 		{% if context.page == i %}
 			<li><a href="#" class="current">{{ i }}</a></li>
 		{% else %}
-			<li><a href="{{ path(route, params) }}" data-page="{{ i }}">{{ i }}</a></li>
+			<li><a href="{{ path(route, parameters|merge({(pageParameter): i})) }}" data-page="{{ i }}">{{ i }}</a></li>
 		{% endif %}
 	{% endfor %}
-	
-	{# Next Button #}
+
+	{% if last < context.pageNumber %}
+		{% if last < context.pageNumber - 1 %}
+			<li class="ellipsis">&hellip;</li>
+		{% endif %}
+		<li><a href="{{ path(route, parameters|merge({(pageParameter): context.pageNumber})) }}" data-page="{{ context.pageNumber }}">{{ context.pageNumber }}</a></li>
+	{% endif %}
+
 	{% if context.page < context.pageNumber %}
-		{% set nextParams = params|merge({'page': (context.page + 1)}) %}
-		<li class="arrow"><a href="{{ path(route, nextParams) }}">&raquo;</a></li>
+		<li class="arrow"><a href="{{ path(route, parameters|merge({(pageParameter): context.page + 1})) }}">&raquo;</a></li>
 	{% endif %}
 </ul>
 {% endif %}

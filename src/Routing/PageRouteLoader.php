@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle\Routing;
 
+use Oka\PaginationBundle\Pagination\Configuration;
 use Oka\PaginationBundle\Pagination\ConfigurationBag;
 use Symfony\Bundle\FrameworkBundle\Routing\RouteLoaderInterface;
 use Symfony\Component\Routing\RouteCollection;
@@ -22,14 +25,16 @@ class PageRouteLoader implements RouteLoaderInterface
     {
         $routes = new RouteCollection();
 
-        /** @var ConfigurationBag $configuration */
+        /** @var Configuration $configuration */
         foreach ($this->configurations->all() as $key => $configuration) {
-            if (!$route = $configuration->getRoute()) {
+            if (null === ($route = $configuration->getRoute())) {
                 continue;
             }
 
             $routes->add(sprintf('oka_pagination_%s_list', $this->underscore($key)), $route);
         }
+
+        return $routes;
     }
 
     private function underscore(string $string): string

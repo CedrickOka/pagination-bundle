@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Oka\PaginationBundle;
 
 use Oka\PaginationBundle\DependencyInjection\Compiler\DoctrineRegistryServiceLocatorPass;
 use Oka\PaginationBundle\DependencyInjection\Compiler\FilterExpressionsPass;
 use Oka\PaginationBundle\DependencyInjection\Compiler\TwigExtensionPass;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
@@ -22,7 +25,7 @@ class OkaPaginationBundle extends Bundle
     {
         parent::build($container);
 
-        $container->addCompilerPass(new TwigExtensionPass());
+        $container->addCompilerPass(new TwigExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 1);
         $container->addCompilerPass(new FilterExpressionsPass());
         $container->addCompilerPass(new DoctrineRegistryServiceLocatorPass());
     }
