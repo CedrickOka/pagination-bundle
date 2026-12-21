@@ -62,7 +62,7 @@ class Query extends AbstractQuery
 
             if ($fullyItems > 0) {
                 foreach ($this->queryParts['orderBy'] as $sort => $order) {
-                    $this->dbalQueryBuilder->addOrderBy(sprintf('%s.%s', $this->dqlAlias, $this->getSortPropertyName($sort)), $order);
+                    $this->dbalQueryBuilder->addOrderBy(sprintf('%s.%s', $this->dqlAlias, $this->getSortPropertyName($sort)), $this->createOrderByDirection($order));
                 }
 
                 if (true === $this->queryParts['distinct']) {

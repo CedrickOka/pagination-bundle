@@ -182,6 +182,20 @@ abstract class AbstractQuery
         return $filter->getPropertyName();
     }
 
+    protected function createOrderByDirection(string $direction): mixed
+    {
+        static $supportsSortDirection = null;
+
+        $supportsSortDirection ??= true === enum_exists(\SortDirection::class)
+            && true === str_contains((string) (new \ReflectionParameter([QueryBuilder::class, 'addOrderBy'], 'order'))->getType(), 'SortDirection');
+
+        if (false === $supportsSortDirection) {
+            return $direction;
+        }
+
+        return 'DESC' === strtoupper($direction) ? \SortDirection::Descending : \SortDirection::Ascending;
+    }
+
     protected function applyCriteria(ClassMetadata $classMetadata): void
     {
         foreach ($this->queryParts['where'] as $key => $value) {

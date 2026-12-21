@@ -142,6 +142,10 @@ class PaginationManagerTest extends KernelTestCase
         $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
         $metaData = $em->getMetadataFactory()->getAllMetadata();
 
+        if (true === method_exists($em->getConfiguration(), 'setUseSchemaEditorApi')) {
+            $em->getConfiguration()->setUseSchemaEditorApi(true);
+        }
+
         $schemaTool = new SchemaTool($em);
         $schemaTool->updateSchema($metaData);
     }

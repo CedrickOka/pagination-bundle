@@ -30,6 +30,11 @@ class OrmCursorPaginationTest extends CursorPaginationTestCase
     protected static function purge(): void
     {
         $entityManager = static::entityManager();
+
+        if (true === method_exists($entityManager->getConfiguration(), 'setUseSchemaEditorApi')) {
+            $entityManager->getConfiguration()->setUseSchemaEditorApi(true);
+        }
+
         (new SchemaTool($entityManager))->updateSchema($entityManager->getMetadataFactory()->getAllMetadata());
         $entityManager->createQuery(sprintf('DELETE FROM %s a', Article::class))->execute();
     }

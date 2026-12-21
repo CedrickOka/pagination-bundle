@@ -177,7 +177,7 @@ class CursorQuery extends AbstractQuery
     {
         if ($this->dbalQueryBuilder instanceof QueryBuilder) {
             foreach ($sorting as $propertyName => $direction) {
-                $this->dbalQueryBuilder->addOrderBy($this->qualify($propertyName), $direction);
+                $this->dbalQueryBuilder->addOrderBy($this->qualify($propertyName), $this->createOrderByDirection($direction));
             }
 
             if (true === $this->queryParts['distinct']) {
